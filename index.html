@@ -3,71 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Experiments</title>
+<title>Experiments — Interactive Simulations</title>
 <style>
+  :root {
+    --bg: #0b0d10;
+    --surface: rgba(255, 255, 255, 0.035);
+    --surface-hover: rgba(255, 255, 255, 0.065);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hover: rgba(120, 195, 255, 0.35);
+    --text: #e6ebf2;
+    --muted: #98a2b3;
+    --dim: #667085;
+    --accent: #7cc4ff;
+    --accent-bg: rgba(124, 196, 255, 0.12);
+    --green: #6ef0a4;
+    --green-bg: rgba(110, 240, 164, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
   body {
-    margin: 0;
-    padding: 48px 24px 64px;
-    background: #111;
-    color: #ccc;
-    font: 16px/1.6 system-ui, -apple-system, sans-serif;
-    max-width: 720px;
-    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(74, 158, 255, 0.10), transparent 60%),
+      radial-gradient(700px 380px at 85% 0%, rgba(64, 221, 64, 0.07), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 14.5px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    padding: 20px 28px;
   }
-  h1 {
-    font-weight: 500;
-    font-size: 28px;
-    color: #eee;
-    margin: 0 0 8px;
-  }
-  .subtitle {
-    color: #777;
-    font-size: 14px;
-    margin-bottom: 36px;
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    max-height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 20px;
   }
-  li {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 18px 22px;
+  header {
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
   }
-  li a {
-    color: #8cf;
+  h1 {
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    color: #f4f7fb;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+  }
+  .count {
+    font: 12px/1 monospace;
+    color: var(--dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+  .card.featured {
+    border-color: rgba(110, 240, 164, 0.25);
+    background: linear-gradient(160deg, rgba(110, 240, 164, 0.055), rgba(255, 255, 255, 0.03) 55%);
+  }
+  .card.featured:hover {
+    border-color: rgba(110, 240, 164, 0.5);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .path {
+    font: 11px/1.2 monospace;
+    color: var(--dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pill {
+    font: 10.5px/1.2 monospace;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--accent);
+    background: var(--accent-bg);
+    white-space: nowrap;
+  }
+  .card.featured .pill {
+    color: var(--green);
+    background: var(--green-bg);
+  }
+  .card h2 {
+    margin: 0 0 8px;
     font-size: 18px;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #f4f7fb;
+  }
+  .card h2 a {
+    color: inherit;
     text-decoration: none;
   }
-  li a:hover { text-decoration: underline; }
+  .card h2 a:hover { color: var(--accent); }
   .desc {
-    margin: 10px 0 0;
-    color: #aaa;
-    font-size: 14px;
-    line-height: 1.55;
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    flex: 1;
   }
-  .desc a { color: #8cf; }
-  #status {
-    color: #888;
-    font-size: 14px;
-    font-style: italic;
+  .desc a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .desc a:hover { text-decoration: underline; }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .tag {
+    font: 10.5px/1.2 monospace;
+    color: #8f9bb0;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 3px 6px;
+    border-radius: 5px;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .card.featured .btn { color: var(--green); }
+  .btn:hover { text-decoration: underline; }
+  .doc-link {
+    font: 11.5px/1 monospace;
+    color: var(--dim);
+    text-decoration: none;
+  }
+  .doc-link:hover { color: var(--muted); text-decoration: underline; }
+  footer {
+    margin-top: 20px;
+    color: var(--dim);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer code {
+    font-family: monospace;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  @media (max-width: 860px) {
+    html, body { height: auto; overflow: auto; }
+    .grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-<h1>Experiments</h1>
-<p class="subtitle">Interactive simulations and visual demos.</p>
-<ul id="experiments">
-  <li id="status">Loading descriptions from README.md…</li>
-</ul>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Experiments</h1>
+      <p class="subtitle">Interactive collective-transport, neural cellular automata, and visual perception demos.</p>
+    </div>
+    <span class="count" id="demoCount">3 demos</span>
+  </header>
+
+  <main class="grid" id="experiments"></main>
+
+  <footer>
+    <span>Serve over HTTP (e.g. <code>python -m http.server</code>) for ES modules and compiled weights.</span>
+    <span id="readmeNote"></span>
+  </footer>
+</div>
+
 <script>
-const EXPERIMENTS = ['ants.html', 'saccade.html'];
+const EXPERIMENTS = [
+  {
+    file: 'neural-ants/public/index.html',
+    title: 'Neural Ants',
+    badge: 'Weight-Space NCA',
+    featured: true,
+    tags: ['3×3 Local NCA', '262 Weights', '12 Channels', 'SAT Physics'],
+    doc: 'neural-ants/README.md',
+    fallback:
+      'Compiled 3-layer Neural Cellular Automaton solving double-barrier collective ant transport across 8/8 orientations. Scouting ants lay obstacle-aware pheromones through both 55 px slits while carrier ants run a 3×3 local ReLU network (262 float32 weights, 12 channels, zero clock, zero training) at their own positions on an exact SAT rigid-body solver.',
+  },
+  {
+    file: 'ants.html',
+    title: 'Ant Colony Transport',
+    badge: 'Original Prototype',
+    featured: false,
+    tags: ['Pheromone Lattice', 'Particle Ants', 'Double Barrier'],
+    fallback:
+      'Ants are particles interacting with a lattice of values (pheromones), trying to move an I-shaped object through two barriers with 55 px openings, inspired by real ant collective transport.',
+  },
+  {
+    file: 'saccade.html',
+    title: 'Saccade — Foveated Vision',
+    badge: 'GPU / WebGL',
+    featured: false,
+    tags: ['SwissGL', 'WebGazer.js', 'Foveated Blur'],
+    fallback:
+      'Processes live webcam video on the GPU into a foveated view with microsaccades, optional log-polar cortical-magnification overlay, and WebGazer.js gaze tracking.',
+  },
+];
 
 function linkify(text) {
   return text.replace(
@@ -85,33 +278,39 @@ function parseReadme(text) {
   return descriptions;
 }
 
-function renderList(descriptions) {
-  const list = document.getElementById('experiments');
-  list.innerHTML = '';
+function render(descriptions) {
+  const grid = document.getElementById('experiments');
+  grid.innerHTML = '';
+  document.getElementById('demoCount').textContent = `${EXPERIMENTS.length} demos`;
 
-  for (const file of EXPERIMENTS) {
-    const desc = descriptions[file.toLowerCase()];
-    const li = document.createElement('li');
-    li.innerHTML =
-      '<a href="' + file + '">' + file + '</a>' +
-      (desc
-        ? '<p class="desc">' + linkify(desc) + '</p>'
-        : '<p class="desc"><em>No description in README.md</em></p>');
-    list.appendChild(li);
+  for (const exp of EXPERIMENTS) {
+    const desc = descriptions[exp.file.toLowerCase()] || exp.fallback;
+    const card = document.createElement('article');
+    card.className = 'card' + (exp.featured ? ' featured' : '');
+    card.innerHTML =
+      `<div class="card-top">` +
+        `<span class="path">${exp.file}</span>` +
+        `<span class="pill">${exp.badge}</span>` +
+      `</div>` +
+      `<h2><a href="${exp.file}">${exp.title}</a></h2>` +
+      `<p class="desc">${linkify(desc)}</p>` +
+      `<div class="tags">${exp.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` +
+      `<div class="actions">` +
+        `<a class="btn" href="${exp.file}">Open demo →</a>` +
+        (exp.doc ? `<a class="doc-link" href="${exp.doc}">README.md</a>` : '') +
+      `</div>`;
+    grid.appendChild(card);
   }
 }
 
+render({});
 fetch('README.md')
-  .then(r => {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.text();
+  .then(r => (r.ok ? r.text() : Promise.reject()))
+  .then(text => {
+    render(parseReadme(text));
+    document.getElementById('readmeNote').textContent = 'Descriptions synced from README.md';
   })
-  .then(text => renderList(parseReadme(text)))
-  .catch(() => {
-    document.getElementById('experiments').innerHTML =
-      '<li id="status">Could not load README.md. Serve this folder over HTTP ' +
-      '(e.g. <code>python -m http.server</code>) to view descriptions.</li>';
-  });
+  .catch(() => {});
 </script>
 </body>
 </html>
